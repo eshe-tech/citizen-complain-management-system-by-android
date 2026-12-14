@@ -1,5 +1,31 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
+    <!-- Brand Colors -->
+    <color name="primary">#0D233A</color>
+    <color name="primary_dark">#071524</color>
+    <color name="primary_light">#1A3A5C</color>
+    <color name="accent">#00A86B</color>
+    <color name="secondary">#008080</color>
+
+    <!-- Neutral Colors -->
     <color name="black">#FF000000</color>
     <color name="white">#FFFFFFFF</color>
+    <color name="background">#F4F6F9</color>
+    <color name="surface">#FFFFFF</color>
+    <color name="text_primary">#1D2129</color>
+    <color name="text_secondary">#606266</color>
+    <color name="divider">#E4E7ED</color>
+
+    <!-- Status Badges -->
+    <color name="status_submitted">#007AFF</color>
+    <color name="status_under_review">#FF9500</color>
+    <color name="status_assigned">#5856D6</color>
+    <color name="status_in_progress">#17A2B8</color>
+    <color name="status_resolved">#28A745</color>
+    <color name="status_rejected">#DC3545</color>
+
+    <!-- Priority Colors -->
+    <color name="priority_high">#DC3545</color>
+    <color name="priority_medium">#FF9500</color>
+    <color name="priority_low">#28A745</color>
 </resources>
