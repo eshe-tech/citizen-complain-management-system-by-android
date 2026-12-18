@@ -30,11 +30,16 @@ public class LoginActivity extends AppCompatActivity {
         setContentView(binding.getRoot());
 
         session = new SessionManager(this);
+        session.setBaseUrl("http://127.0.0.1:4000/");
+        ApiClient.resetClient();
 
         if (session.isLoggedIn()) {
             startMainActivity();
             return;
         }
+
+        binding.etEmail.setText("citizen@demo.local");
+        binding.etPassword.setText("Demo123!");
 
         binding.btnLogin.setOnClickListener(v -> attemptLogin());
         binding.tvRegisterLink.setOnClickListener(v -> {

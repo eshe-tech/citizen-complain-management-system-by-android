@@ -20,7 +20,7 @@ public class User {
     private String accountStatus;
 
     @SerializedName("roles")
-    private List<Role> roles;
+    private List<Object> roles;
 
     @SerializedName("roleNames")
     private List<String> roleNames;
@@ -42,18 +42,30 @@ public class User {
     public String getAccountStatus() { return accountStatus; }
     public void setAccountStatus(String accountStatus) { this.accountStatus = accountStatus; }
 
-    public List<Role> getRoles() { return roles; }
-    public void setRoles(List<Role> roles) { this.roles = roles; }
+    public List<Object> getRoles() { return roles; }
+    public void setRoles(List<Object> roles) { this.roles = roles; }
 
     public List<String> getRoleNames() { return roleNames; }
     public void setRoleNames(List<String> roleNames) { this.roleNames = roleNames; }
 
     public boolean isCitizen() {
+        if (roles != null) {
+            for (Object r : roles) {
+                if ("Citizen".equalsIgnoreCase(String.valueOf(r))) return true;
+                if (r.toString().contains("Citizen")) return true;
+            }
+        }
         if (roleNames != null) return roleNames.contains("Citizen");
         return true;
     }
 
     public boolean isStaffOrAdmin() {
+        if (roles != null) {
+            for (Object r : roles) {
+                String str = String.valueOf(r);
+                if (str.contains("Official") || str.contains("Officer") || str.contains("Manager") || str.contains("Admin")) return true;
+            }
+        }
         if (roleNames != null) {
             return roleNames.contains("Department Official") ||
                    roleNames.contains("Case Officer") ||
