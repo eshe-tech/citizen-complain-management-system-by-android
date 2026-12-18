@@ -15,7 +15,7 @@
         <LinearLayout
             android:layout_width="match_parent"
             android:layout_height="56dp"
-            android:background="@color/primary"
+            android:background="@color/surface"
             android:gravity="center_vertical"
             android:orientation="horizontal"
             android:paddingHorizontal="16dp">
@@ -24,8 +24,8 @@
                 android:id="@+id/btnBack"
                 android:layout_width="32dp"
                 android:layout_height="32dp"
-                android:src="@drawable/ic_home"
-                app:tint="@color/white" />
+                android:src="@drawable/ic_arrow_back"
+                app:tint="@color/primary" />
 
             <TextView
                 android:id="@+id/tvDetailTitle"
@@ -34,7 +34,7 @@
                 android:layout_marginStart="16dp"
                 android:layout_weight="1"
                 android:text="Case Tracking Detail"
-                android:textColor="@color/white"
+                android:textColor="@color/text_primary"
                 android:textSize="18sp"
                 android:textStyle="bold" />
 

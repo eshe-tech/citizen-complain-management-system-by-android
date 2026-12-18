@@ -1,0 +1,29 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <color name="primary">#A6D8C8</color>
+    <color name="primary_dark">#10201D</color>
+    <color name="primary_light">#CAE9DE</color>
+    <color name="accent">#69C5A8</color>
+    <color name="secondary">#E2A17E</color>
+    <color name="on_primary">#10211E</color>
+    <color name="black">#FF000000</color>
+    <color name="white">#FFFFFFFF</color>
+    <color name="background">#101B19</color>
+    <color name="surface">#192522</color>
+    <color name="text_primary">#EDF4F1</color>
+    <color name="text_secondary">#A7B8B1</color>
+    <color name="divider">#34443F</color>
+    <color name="surface_tint">#223732</color>
+    <color name="profile_avatar">#E2A17E</color>
+    <color name="profile_avatar_text">#10211E</color>
+    <color name="status_submitted">#79B9E0</color>
+    <color name="status_under_review">#E3B36F</color>
+    <color name="status_assigned">#B3A5E8</color>
+    <color name="status_in_progress">#79CDD2</color>
+    <color name="status_resolved">#78C99A</color>
+    <color name="status_rejected">#E58C8C</color>
+    <color name="status_unknown">#53635D</color>
+    <color name="priority_high">#E58C8C</color>
+    <color name="priority_medium">#E3B36F</color>
+    <color name="priority_low">#78C99A</color>
+</resources>

@@ -3,9 +3,10 @@
     xmlns:app="http://schemas.android.com/apk/res-auto"
     android:layout_width="match_parent"
     android:layout_height="wrap_content"
-    android:layout_marginBottom="12dp"
-    app:cardCornerRadius="12dp"
-    app:cardElevation="2dp"
+    android:layout_marginBottom="10dp"
+    app:cardCornerRadius="10dp"
+    app:cardElevation="0dp"
+    app:cardBackgroundColor="@color/surface"
     app:strokeColor="@color/divider"
     app:strokeWidth="1dp">
 
@@ -13,7 +14,7 @@
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
         android:orientation="vertical"
-        android:padding="16dp">
+                android:padding="16dp">
 
         <!-- Top row: Reference code & Status chip -->
         <LinearLayout
@@ -29,7 +30,7 @@
                 android:layout_weight="1"
                 android:text="MT-2026-0001"
                 android:textColor="@color/primary"
-                android:textSize="13sp"
+                android:textSize="12sp"
                 android:textStyle="bold" />
 
             <TextView
@@ -54,7 +55,7 @@
             android:layout_marginTop="8dp"
             android:text="Water Service Interruption in Kebele 02"
             android:textColor="@color/text_primary"
-            android:textSize="15sp"
+            android:textSize="16sp"
             android:textStyle="bold" />
 
         <!-- Category & Priority -->
@@ -106,7 +107,7 @@
                 android:layout_weight="1"
                 android:text="Water Utility Department"
                 android:textColor="@color/text_secondary"
-                android:textSize="11sp" />
+                android:textSize="12sp" />
 
             <TextView
                 android:id="@+id/tvDate"

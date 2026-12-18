@@ -1,11 +1,16 @@
 package com.example.citizencomplainmanagementsystembyandroid.ui.complaint;
 
 import android.os.Bundle;
+import android.graphics.Color;
 import android.view.View;
 import android.widget.ArrayAdapter;
 import android.widget.Toast;
 import androidx.appcompat.app.AlertDialog;
 import androidx.appcompat.app.AppCompatActivity;
+import androidx.core.graphics.Insets;
+import androidx.core.view.ViewCompat;
+import androidx.core.view.WindowCompat;
+import androidx.core.view.WindowInsetsCompat;
 import com.example.citizencomplainmanagementsystembyandroid.databinding.ActivityCreateComplaintBinding;
 import com.example.citizencomplainmanagementsystembyandroid.model.Category;
 import com.example.citizencomplainmanagementsystembyandroid.model.Complaint;
@@ -26,8 +31,12 @@ public class CreateComplaintActivity extends AppCompatActivity {
     @Override
     protected void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
+        WindowCompat.setDecorFitsSystemWindows(getWindow(), false);
+        getWindow().setStatusBarColor(Color.TRANSPARENT);
+        getWindow().setNavigationBarColor(Color.TRANSPARENT);
         binding = ActivityCreateComplaintBinding.inflate(getLayoutInflater());
         setContentView(binding.getRoot());
+        applySystemBarInsets();
 
         binding.btnBack.setOnClickListener(v -> finish());
 
@@ -35,6 +44,27 @@ public class CreateComplaintActivity extends AppCompatActivity {
         loadCategories();
 
         binding.btnSubmit.setOnClickListener(v -> submitComplaint());
+    }
+
+    private void applySystemBarInsets() {
+        int toolbarPaddingTop = binding.toolbarHeader.getPaddingTop();
+        int footerPaddingBottom = binding.actionFooter.getPaddingBottom();
+        ViewCompat.setOnApplyWindowInsetsListener(binding.getRoot(), (view, windowInsets) -> {
+            Insets systemBars = windowInsets.getInsets(
+                    WindowInsetsCompat.Type.systemBars() | WindowInsetsCompat.Type.displayCutout());
+            binding.toolbarHeader.setPadding(
+                    binding.toolbarHeader.getPaddingLeft(),
+                    toolbarPaddingTop + systemBars.top,
+                    binding.toolbarHeader.getPaddingRight(),
+                    binding.toolbarHeader.getPaddingBottom());
+                    binding.actionFooter.setPadding(
+                        binding.actionFooter.getPaddingLeft(),
+                        binding.actionFooter.getPaddingTop(),
+                        binding.actionFooter.getPaddingRight(),
+                        footerPaddingBottom + systemBars.bottom);
+            return windowInsets;
+        });
+        ViewCompat.requestApplyInsets(binding.getRoot());
     }
 
     private void setupPrioritySpinner() {

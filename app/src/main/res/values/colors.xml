@@ -1,31 +1,62 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <!-- Brand Colors -->
-    <color name="primary">#0D233A</color>
-    <color name="primary_dark">#071524</color>
-    <color name="primary_light">#1A3A5C</color>
-    <color name="accent">#00A86B</color>
-    <color name="secondary">#008080</color>
+    <!-- Modern Civic Brand Palette -->
+    <color name="primary">#0F172A</color>          <!-- Slate 900 -->
+    <color name="primary_dark">#020617</color>     <!-- Slate 950 -->
+    <color name="primary_light">#1E293B</color>    <!-- Slate 800 -->
+    <color name="accent">#0EA5E9</color>           <!-- Sky 500 -->
+    <color name="accent_dark">#0284C7</color>      <!-- Sky 600 -->
+    <color name="emerald">#10B981</color>          <!-- Emerald 500 -->
+    <color name="secondary">#F97316</color>
+    <color name="on_primary">#FFFFFFFF</color>
 
-    <!-- Neutral Colors -->
+    <!-- Surfaces & Backgrounds -->
+    <color name="background">#F8FAFC</color>       <!-- Slate 50 -->
+    <color name="surface">#FFFFFF</color>
+    <color name="surface_variant">#F1F5F9</color>   <!-- Slate 100 -->
+    <color name="surface_tint">#F1F5F9</color>
+    <color name="profile_avatar">#BAE6FD</color>
+    <color name="profile_avatar_text">#0F172A</color>
+
+    <!-- Typography -->
+    <color name="text_primary">#0F172A</color>     <!-- Slate 900 -->
+    <color name="text_secondary">#64748B</color>   <!-- Slate 500 -->
+    <color name="text_muted">#94A3B8</color>       <!-- Slate 400 -->
+    <color name="divider">#E2E8F0</color>          <!-- Slate 200 -->
+
+    <!-- Status Badges (Soft Tint Fill & Solid Text) -->
+    <color name="status_submitted_bg">#E0F2FE</color>
+    <color name="status_submitted_txt">#0369A1</color>
+
+    <color name="status_review_bg">#FEF3C7</color>
+    <color name="status_review_txt">#B45309</color>
+
+    <color name="status_assigned_bg">#EDE9FE</color>
+    <color name="status_assigned_txt">#6D28D9</color>
+
+    <color name="status_progress_bg">#E0F2FE</color>
+    <color name="status_progress_txt">#0284C7</color>
+
+    <color name="status_resolved_bg">#D1FAE5</color>
+    <color name="status_resolved_txt">#047857</color>
+
+    <color name="status_rejected_bg">#FEE2E2</color>
+    <color name="status_rejected_txt">#B91C1C</color>
+
+    <color name="status_submitted">#0369A1</color>
+    <color name="status_under_review">#B45309</color>
+    <color name="status_assigned">#6D28D9</color>
+    <color name="status_in_progress">#0284C7</color>
+    <color name="status_resolved">#047857</color>
+    <color name="status_rejected">#B91C1C</color>
+    <color name="status_unknown">#64748B</color>
+
+    <!-- Priority Dot Indicators -->
+    <color name="priority_high">#EF4444</color>
+    <color name="priority_medium">#F59E0B</color>
+    <color name="priority_low">#059669</color>
+
+    <!-- Base Blacks & Whites -->
     <color name="black">#FF000000</color>
     <color name="white">#FFFFFFFF</color>
-    <color name="background">#F4F6F9</color>
-    <color name="surface">#FFFFFF</color>
-    <color name="text_primary">#1D2129</color>
-    <color name="text_secondary">#606266</color>
-    <color name="divider">#E4E7ED</color>
-
-    <!-- Status Badges -->
-    <color name="status_submitted">#007AFF</color>
-    <color name="status_under_review">#FF9500</color>
-    <color name="status_assigned">#5856D6</color>
-    <color name="status_in_progress">#17A2B8</color>
-    <color name="status_resolved">#28A745</color>
-    <color name="status_rejected">#DC3545</color>
-
-    <!-- Priority Colors -->
-    <color name="priority_high">#DC3545</color>
-    <color name="priority_medium">#FF9500</color>
-    <color name="priority_low">#28A745</color>
 </resources>

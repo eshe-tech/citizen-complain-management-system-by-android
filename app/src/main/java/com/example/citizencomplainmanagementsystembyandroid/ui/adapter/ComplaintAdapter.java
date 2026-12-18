@@ -1,7 +1,6 @@
 package com.example.citizencomplainmanagementsystembyandroid.ui.adapter;
 
 import android.content.Context;
-import android.graphics.Color;
 import android.graphics.drawable.GradientDrawable;
 import android.view.LayoutInflater;
 import android.view.View;
@@ -75,15 +74,15 @@ public class ComplaintAdapter extends RecyclerView.Adapter<ComplaintAdapter.View
 
     private int getStatusColor(String status) {
         switch (status.toUpperCase()) {
-            case "SUBMITTED": return Color.parseColor("#007AFF");
+            case "SUBMITTED": return context.getColor(R.color.status_submitted);
             case "UNDER_REVIEW":
-            case "UNDER REVIEW": return Color.parseColor("#FF9500");
-            case "ASSIGNED": return Color.parseColor("#5856D6");
+            case "UNDER REVIEW": return context.getColor(R.color.status_under_review);
+            case "ASSIGNED": return context.getColor(R.color.status_assigned);
             case "IN_PROGRESS":
-            case "IN PROGRESS": return Color.parseColor("#17A2B8");
-            case "RESOLVED": return Color.parseColor("#28A745");
-            case "REJECTED": return Color.parseColor("#DC3545");
-            default: return Color.parseColor("#6C757D");
+            case "IN PROGRESS": return context.getColor(R.color.status_in_progress);
+            case "RESOLVED": return context.getColor(R.color.status_resolved);
+            case "REJECTED": return context.getColor(R.color.status_rejected);
+            default: return context.getColor(R.color.status_unknown);
         }
     }
 

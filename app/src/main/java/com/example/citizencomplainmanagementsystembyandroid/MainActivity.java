@@ -1,13 +1,17 @@
 package com.example.citizencomplainmanagementsystembyandroid;
 
 import android.content.Intent;
+import android.graphics.Color;
 import android.os.Bundle;
 import android.text.Editable;
 import android.text.TextWatcher;
 import android.view.View;
 import android.widget.Toast;
-import androidx.appcompat.app.AlertDialog;
 import androidx.appcompat.app.AppCompatActivity;
+import androidx.core.graphics.Insets;
+import androidx.core.view.ViewCompat;
+import androidx.core.view.WindowCompat;
+import androidx.core.view.WindowInsetsCompat;
 import androidx.recyclerview.widget.LinearLayoutManager;
 import com.example.citizencomplainmanagementsystembyandroid.databinding.ActivityMainBinding;
 import com.example.citizencomplainmanagementsystembyandroid.model.Complaint;
@@ -20,24 +24,39 @@ import com.example.citizencomplainmanagementsystembyandroid.ui.auth.LoginActivit
 import com.example.citizencomplainmanagementsystembyandroid.ui.complaint.ComplaintDetailActivity;
 import com.example.citizencomplainmanagementsystembyandroid.ui.complaint.CreateComplaintActivity;
 import com.example.citizencomplainmanagementsystembyandroid.util.SessionManager;
+import com.example.citizencomplainmanagementsystembyandroid.util.ThemePreferences;
 import retrofit2.Call;
 import retrofit2.Callback;
 import retrofit2.Response;
 
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Locale;
 
 public class MainActivity extends AppCompatActivity implements ComplaintAdapter.OnComplaintClickListener {
+    private static final String STATE_SHOWING_PROFILE = "showing_profile";
+    private static final String STATE_SHOWING_METRICS = "showing_metrics";
+
     private ActivityMainBinding binding;
     private SessionManager session;
     private ComplaintAdapter adapter;
+    private boolean showingProfile;
+    private boolean showingMetrics;
     private List<Complaint> fullComplaintList = new ArrayList<>();
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
+        WindowCompat.setDecorFitsSystemWindows(getWindow(), false);
+        getWindow().setStatusBarColor(Color.TRANSPARENT);
+        getWindow().setNavigationBarColor(Color.TRANSPARENT);
         binding = ActivityMainBinding.inflate(getLayoutInflater());
         setContentView(binding.getRoot());
+        applySystemBarInsets();
+        showingProfile = savedInstanceState != null
+            && savedInstanceState.getBoolean(STATE_SHOWING_PROFILE, false);
+        showingMetrics = savedInstanceState != null
+            && savedInstanceState.getBoolean(STATE_SHOWING_METRICS, false);
 
         session = new SessionManager(this);
 
@@ -51,6 +70,15 @@ public class MainActivity extends AppCompatActivity implements ComplaintAdapter.
         setupRecyclerView();
         setupBottomNav();
         setupSearchFilter();
+        setupProfileScreen();
+        binding.btnRetryMetrics.setOnClickListener(v -> loadDashboardStats());
+        binding.btnRetryDashboard.setOnClickListener(v -> loadData());
+
+        if (showingProfile) {
+            binding.bottomNavigation.setSelectedItemId(R.id.nav_profile);
+        } else if (showingMetrics) {
+            binding.bottomNavigation.setSelectedItemId(R.id.nav_analytics);
+        }
 
         binding.swipeRefresh.setOnRefreshListener(this::loadData);
         binding.fabNewComplaint.setOnClickListener(v -> {
@@ -58,6 +86,27 @@ public class MainActivity extends AppCompatActivity implements ComplaintAdapter.
         });
 
         loadData();
+    }
+
+    private void applySystemBarInsets() {
+        int topBarPaddingTop = binding.topBar.getPaddingTop();
+        int bottomNavigationPaddingBottom = binding.bottomNavigation.getPaddingBottom();
+        ViewCompat.setOnApplyWindowInsetsListener(binding.getRoot(), (view, windowInsets) -> {
+            Insets systemBars = windowInsets.getInsets(
+                    WindowInsetsCompat.Type.systemBars() | WindowInsetsCompat.Type.displayCutout());
+            binding.topBar.setPadding(
+                    binding.topBar.getPaddingLeft(),
+                    topBarPaddingTop + systemBars.top,
+                    binding.topBar.getPaddingRight(),
+                    binding.topBar.getPaddingBottom());
+            binding.bottomNavigation.setPadding(
+                    binding.bottomNavigation.getPaddingLeft(),
+                    binding.bottomNavigation.getPaddingTop(),
+                    binding.bottomNavigation.getPaddingRight(),
+                    bottomNavigationPaddingBottom + systemBars.bottom);
+            return windowInsets;
+        });
+        ViewCompat.requestApplyInsets(binding.getRoot());
     }
 
     @Override
@@ -68,8 +117,16 @@ public class MainActivity extends AppCompatActivity implements ComplaintAdapter.
         }
     }
 
+    @Override
+    protected void onSaveInstanceState(Bundle outState) {
+        outState.putBoolean(STATE_SHOWING_PROFILE, showingProfile);
+        outState.putBoolean(STATE_SHOWING_METRICS, showingMetrics);
+        super.onSaveInstanceState(outState);
+    }
+
     private void setupUserHeader() {
         User user = session.getUser();
+        binding.tvHeaderSubtitle.setText("Mizan-Tepi City Services");
         if (user != null) {
             binding.tvHeaderTitle.setText("Hello, " + user.getFullName());
             if (user.isStaffOrAdmin()) {
@@ -104,6 +161,11 @@ public class MainActivity extends AppCompatActivity implements ComplaintAdapter.
     private void filterComplaints(String query) {
         if (query.isEmpty()) {
             adapter.updateList(fullComplaintList);
+            if (fullComplaintList.isEmpty()) {
+                showEmptyState("No reports yet", false);
+            } else {
+                binding.layoutEmptyState.setVisibility(View.GONE);
+            }
             return;
         }
         List<Complaint> filtered = new ArrayList<>();
@@ -116,28 +178,33 @@ public class MainActivity extends AppCompatActivity implements ComplaintAdapter.
             }
         }
         adapter.updateList(filtered);
+        if (filtered.isEmpty()) {
+            showEmptyState("No matching reports", false);
+        } else {
+            binding.layoutEmptyState.setVisibility(View.GONE);
+        }
     }
 
     private void setupBottomNav() {
         binding.bottomNavigation.setOnItemSelectedListener(item -> {
             int id = item.getItemId();
             if (id == R.id.nav_home) {
-                binding.tvSectionTitle.setText("Recent Complaints");
+                showHomeScreen("Recent Complaints");
                 adapter.updateList(fullComplaintList);
                 return true;
             } else if (id == R.id.nav_complaints) {
-                binding.tvSectionTitle.setText("All My Complaints");
+                showHomeScreen("All My Complaints");
                 adapter.updateList(fullComplaintList);
                 return true;
             } else if (id == R.id.nav_add) {
                 startActivity(new Intent(MainActivity.this, CreateComplaintActivity.class));
                 return false;
             } else if (id == R.id.nav_analytics) {
-                showDashboardStatsDialog();
-                return false;
+                showMetricsScreen();
+                return true;
             } else if (id == R.id.nav_profile) {
-                showProfileDialog();
-                return false;
+                showProfileScreen();
+                return true;
             }
             return false;
         });
@@ -145,23 +212,11 @@ public class MainActivity extends AppCompatActivity implements ComplaintAdapter.
 
     private void loadData() {
         binding.swipeRefresh.setRefreshing(true);
+        binding.layoutEmptyState.setVisibility(View.GONE);
+        binding.btnRetryDashboard.setVisibility(View.GONE);
         ApiService api = ApiClient.getService(this);
 
-        // Load stats
-        api.getDashboardStats().enqueue(new Callback<DashboardStats>() {
-            @Override
-            public void onResponse(Call<DashboardStats> call, Response<DashboardStats> response) {
-                if (response.isSuccessful() && response.body() != null) {
-                    DashboardStats stats = response.body();
-                    binding.tvStatTotal.setText(String.valueOf(stats.getTotalComplaints()));
-                    binding.tvStatPending.setText(String.valueOf(stats.getInProgress() + stats.getPendingReview()));
-                    binding.tvStatResolved.setText(String.valueOf(stats.getResolved()));
-                }
-            }
-
-            @Override
-            public void onFailure(Call<DashboardStats> call, Throwable t) {}
-        });
+        loadDashboardStats();
 
         // Load complaints list
         User user = session.getUser();
@@ -178,25 +233,98 @@ public class MainActivity extends AppCompatActivity implements ComplaintAdapter.
                 binding.swipeRefresh.setRefreshing(false);
                 if (response.isSuccessful() && response.body() != null) {
                     fullComplaintList = response.body();
-                    adapter.updateList(fullComplaintList);
-                    if (fullComplaintList.isEmpty()) {
-                        binding.tvEmptyState.setVisibility(View.VISIBLE);
-                    } else {
-                        binding.tvEmptyState.setVisibility(View.GONE);
-                    }
+                    filterComplaints(binding.etSearch.getText().toString().trim());
                 } else if (response.code() == 401) {
                     session.clearSession();
                     startActivity(new Intent(MainActivity.this, LoginActivity.class));
                     finish();
+                } else if (fullComplaintList.isEmpty()) {
+                    showEmptyState("Couldn't load reports", true);
                 }
             }
 
             @Override
             public void onFailure(Call<List<Complaint>> call, Throwable t) {
                 binding.swipeRefresh.setRefreshing(false);
-                Toast.makeText(MainActivity.this, "Failed to load complaints: " + t.getMessage(), Toast.LENGTH_SHORT).show();
+                if (fullComplaintList.isEmpty()) {
+                    showEmptyState("Couldn't load reports", true);
+                } else {
+                    Toast.makeText(MainActivity.this, "Couldn't refresh reports", Toast.LENGTH_SHORT).show();
+                }
             }
         });
+    }
+
+    private void loadDashboardStats() {
+        binding.tvMetricsError.setVisibility(View.GONE);
+        binding.btnRetryMetrics.setVisibility(View.GONE);
+        ApiService api = ApiClient.getService(this);
+        api.getDashboardStats().enqueue(new Callback<DashboardStats>() {
+            @Override
+            public void onResponse(Call<DashboardStats> call, Response<DashboardStats> response) {
+                if (response.isSuccessful() && response.body() != null) {
+                    updateDashboardStats(response.body());
+                } else {
+                    showMetricsLoadError();
+                }
+            }
+
+            @Override
+            public void onFailure(Call<DashboardStats> call, Throwable t) {
+                showMetricsLoadError();
+            }
+        });
+    }
+
+    private void updateDashboardStats(DashboardStats stats) {
+        binding.tvStatTotal.setText(String.valueOf(stats.getTotalComplaints()));
+        binding.tvStatPending.setText(String.valueOf(stats.getInProgress() + stats.getPendingReview()));
+        binding.tvStatResolved.setText(String.valueOf(stats.getResolved()));
+        binding.tvMetricTotal.setText(String.valueOf(stats.getTotalComplaints()));
+        binding.tvMetricPendingReview.setText(String.valueOf(stats.getPendingReview()));
+        binding.tvMetricInProgress.setText(String.valueOf(stats.getInProgress()));
+        binding.tvMetricResolved.setText(String.valueOf(stats.getResolved()));
+        binding.tvMetricRejected.setText(String.valueOf(stats.getRejected()));
+        binding.tvMetricOverdue.setText(String.valueOf(stats.getOverdue()));
+        binding.tvMetricRating.setText(String.format(Locale.getDefault(), "%.1f", stats.getAvgRating()));
+    }
+
+    private void showMetricsLoadError() {
+        setStatsUnavailable();
+        binding.tvMetricsError.setVisibility(View.VISIBLE);
+        binding.btnRetryMetrics.setVisibility(View.VISIBLE);
+    }
+
+    private void showMetricsScreen() {
+        showingProfile = false;
+        showingMetrics = true;
+        binding.layoutHomeView.setVisibility(View.GONE);
+        binding.layoutProfileView.setVisibility(View.GONE);
+        binding.layoutMetricsView.setVisibility(View.VISIBLE);
+        binding.swipeRefresh.setEnabled(false);
+        binding.fabNewComplaint.setVisibility(View.GONE);
+        binding.tvHeaderTitle.setText("Metrics");
+        binding.tvHeaderSubtitle.setText("Complaint status overview");
+        loadDashboardStats();
+    }
+
+    private void showEmptyState(String message, boolean showRetry) {
+        binding.tvEmptyState.setText(message);
+        binding.btnRetryDashboard.setVisibility(showRetry ? View.VISIBLE : View.GONE);
+        binding.layoutEmptyState.setVisibility(View.VISIBLE);
+    }
+
+    private void setStatsUnavailable() {
+        binding.tvStatTotal.setText("--");
+        binding.tvStatPending.setText("--");
+        binding.tvStatResolved.setText("--");
+        binding.tvMetricTotal.setText("--");
+        binding.tvMetricPendingReview.setText("--");
+        binding.tvMetricInProgress.setText("--");
+        binding.tvMetricResolved.setText("--");
+        binding.tvMetricRejected.setText("--");
+        binding.tvMetricOverdue.setText("--");
+        binding.tvMetricRating.setText("--");
     }
 
     @Override
@@ -206,51 +334,52 @@ public class MainActivity extends AppCompatActivity implements ComplaintAdapter.
         startActivity(intent);
     }
 
-    private void showDashboardStatsDialog() {
-        ApiService api = ApiClient.getService(this);
-        api.getDashboardStats().enqueue(new Callback<DashboardStats>() {
-            @Override
-            public void onResponse(Call<DashboardStats> call, Response<DashboardStats> response) {
-                if (response.isSuccessful() && response.body() != null) {
-                    DashboardStats s = response.body();
-                    String msg = "Total Complaints: " + s.getTotalComplaints() +
-                            "\nPending Review: " + s.getPendingReview() +
-                            "\nIn Progress: " + s.getInProgress() +
-                            "\nResolved: " + s.getResolved() +
-                            "\nRejected: " + s.getRejected() +
-                            "\nOverdue Cases: " + s.getOverdue() +
-                            "\nAvg Rating: " + String.format("%.1f / 5.0", s.getAvgRating());
-
-                    new AlertDialog.Builder(MainActivity.this)
-                            .setTitle("Mizan-Tepi Executive Metrics")
-                            .setMessage(msg)
-                            .setPositiveButton("OK", null)
-                            .show();
-                }
-            }
-
-            @Override
-            public void onFailure(Call<DashboardStats> call, Throwable t) {
-                Toast.makeText(MainActivity.this, "Unable to fetch dashboard stats", Toast.LENGTH_SHORT).show();
-            }
+    private void setupProfileScreen() {
+        User u = session.getUser();
+        String name = u != null && u.getFullName() != null ? u.getFullName() : "User";
+        binding.tvProfileName.setText(name);
+        binding.tvProfileInitials.setText(getInitials(name));
+        binding.tvProfileRole.setText(u != null && u.isStaffOrAdmin() ? "Staff / Officer" : "Citizen account");
+        binding.tvProfileEmail.setText(u != null && u.getEmail() != null ? u.getEmail() : "Not provided");
+        binding.tvProfilePhone.setText(u != null && u.getPhone() != null ? u.getPhone() : "Not provided");
+        binding.switchDarkMode.setChecked(ThemePreferences.isDarkMode(this));
+        binding.switchDarkMode.setOnCheckedChangeListener((button, checked) ->
+                ThemePreferences.setDarkMode(this, checked));
+        binding.btnSignOut.setOnClickListener(v -> {
+            session.clearSession();
+            startActivity(new Intent(MainActivity.this, LoginActivity.class));
+            finish();
         });
     }
 
-    private void showProfileDialog() {
-        User u = session.getUser();
-        String name = u != null ? u.getFullName() : "User";
-        String email = u != null ? u.getEmail() : "";
-        String phone = u != null ? (u.getPhone() != null ? u.getPhone() : "N/A") : "N/A";
+    private void showProfileScreen() {
+        showingProfile = true;
+        showingMetrics = false;
+        binding.layoutHomeView.setVisibility(View.GONE);
+        binding.layoutProfileView.setVisibility(View.VISIBLE);
+        binding.layoutMetricsView.setVisibility(View.GONE);
+        binding.swipeRefresh.setEnabled(false);
+        binding.fabNewComplaint.setVisibility(View.GONE);
+        binding.tvHeaderTitle.setText("Your profile");
+        binding.tvHeaderSubtitle.setText("Account and preferences");
+    }
 
-        new AlertDialog.Builder(this)
-                .setTitle("Account Profile")
-                .setMessage("Name: " + name + "\nEmail: " + email + "\nPhone: " + phone + "\nRole: " + (u != null && u.isStaffOrAdmin() ? "Staff / Officer" : "Citizen"))
-                .setPositiveButton("Close", null)
-                .setNegativeButton("Sign Out", (dialog, which) -> {
-                    session.clearSession();
-                    startActivity(new Intent(MainActivity.this, LoginActivity.class));
-                    finish();
-                })
-                .show();
+    private void showHomeScreen(String sectionTitle) {
+        showingProfile = false;
+        showingMetrics = false;
+        binding.layoutProfileView.setVisibility(View.GONE);
+        binding.layoutMetricsView.setVisibility(View.GONE);
+        binding.layoutHomeView.setVisibility(View.VISIBLE);
+        binding.swipeRefresh.setEnabled(true);
+        binding.fabNewComplaint.setVisibility(View.VISIBLE);
+        binding.tvSectionTitle.setText(sectionTitle);
+        setupUserHeader();
+    }
+
+    private String getInitials(String name) {
+        String[] parts = name.trim().split("\\s+");
+        if (parts.length == 0 || parts[0].isEmpty()) return "U";
+        if (parts.length == 1) return parts[0].substring(0, 1).toUpperCase();
+        return (parts[0].substring(0, 1) + parts[parts.length - 1].substring(0, 1)).toUpperCase();
     }
 }
