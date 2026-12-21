@@ -30,7 +30,7 @@ public class LoginActivity extends AppCompatActivity {
         setContentView(binding.getRoot());
 
         session = new SessionManager(this);
-        session.setBaseUrl("http://127.0.0.1:4000/");
+        session.setBaseUrl("http://192.168.137.219:4000/");
         ApiClient.resetClient();
 
         if (session.isLoggedIn()) {

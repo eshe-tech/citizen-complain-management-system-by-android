@@ -11,7 +11,7 @@ public class SessionManager {
     private static final String KEY_USER = "user_json";
     private static final String KEY_BASE_URL = "base_url";
 
-    public static final String DEFAULT_BASE_URL = "http://127.0.0.1:4000/";
+    public static final String DEFAULT_BASE_URL = "http://192.168.137.219:4000/";
 
     private final SharedPreferences pref;
     private final SharedPreferences.Editor editor;
