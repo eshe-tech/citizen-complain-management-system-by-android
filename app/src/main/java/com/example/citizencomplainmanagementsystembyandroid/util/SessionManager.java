@@ -50,10 +50,26 @@ public class SessionManager {
     }
 
     public String getBaseUrl() {
-        return pref.getString(KEY_BASE_URL, DEFAULT_BASE_URL);
+        String url = pref.getString(KEY_BASE_URL, DEFAULT_BASE_URL);
+        if (url != null && url.contains(".4000") && !url.contains(":4000")) {
+            url = url.replace(".4000", ":4000");
+            editor.putString(KEY_BASE_URL, url);
+            editor.apply();
+        }
+        return url;
     }
 
     public void setBaseUrl(String url) {
+        if (url == null || url.trim().isEmpty()) {
+            url = DEFAULT_BASE_URL;
+        }
+        url = url.trim();
+        if (url.contains(".4000") && !url.contains(":4000")) {
+            url = url.replace(".4000", ":4000");
+        }
+        if (!url.startsWith("http://") && !url.startsWith("https://")) {
+            url = "http://" + url;
+        }
         if (!url.endsWith("/")) url += "/";
         editor.putString(KEY_BASE_URL, url);
         editor.apply();

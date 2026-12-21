@@ -1,6 +1,7 @@
 package com.example.citizencomplainmanagementsystembyandroid.ui.adapter;
 
 import android.content.Context;
+import android.graphics.Color;
 import android.graphics.drawable.GradientDrawable;
 import android.view.LayoutInflater;
 import android.view.View;
@@ -43,24 +44,33 @@ public class ComplaintAdapter extends RecyclerView.Adapter<ComplaintAdapter.View
     @Override
     public void onBindViewHolder(@NonNull ViewHolder holder, int position) {
         Complaint item = complaints.get(position);
-        holder.tvRefCode.setText(item.getReferenceCode() != null ? item.getReferenceCode() : "N/A");
+        holder.tvRefCode.setText(item.getReferenceCode() != null ? item.getReferenceCode() : "MTCA");
         holder.tvTitle.setText(item.getTitle());
-        holder.tvCategory.setText(item.getCategoryName() != null ? item.getCategoryName() : "General Issue");
-        holder.tvTargetOffice.setText(item.getTargetOffice() != null ? item.getTargetOffice() : "City Administration");
+        holder.tvCategory.setText(item.getCategoryName() != null ? item.getCategoryName() : "General Service");
+        holder.tvTargetOffice.setText(item.getTargetOffice() != null ? item.getTargetOffice() : "Mizan-Tepi City Admin");
         holder.tvDate.setText(item.getSubmittedAt() != null ? item.getSubmittedAt() : "");
 
         String priority = item.getPriority() != null ? item.getPriority().toUpperCase() : "MEDIUM";
-        holder.tvPriority.setText(priority);
+        holder.tvPriority.setText(priority + " PRIORITY");
+
+        if ("HIGH".equalsIgnoreCase(priority) || "URGENT".equalsIgnoreCase(priority) || "CRITICAL".equalsIgnoreCase(priority)) {
+            holder.tvPriority.setTextColor(Color.parseColor("#EF4444"));
+        } else if ("MEDIUM".equalsIgnoreCase(priority)) {
+            holder.tvPriority.setTextColor(Color.parseColor("#F59E0B"));
+        } else {
+            holder.tvPriority.setTextColor(Color.parseColor("#10B981"));
+        }
 
         String status = item.getStatus() != null ? item.getStatus().toUpperCase() : "SUBMITTED";
-        holder.tvStatus.setText(status.replace("_", " "));
+        holder.tvStatus.setText("• " + status.replace("_", " "));
 
-        int color = getStatusColor(status);
+        int[] colors = getStatusColors(status);
         GradientDrawable drawable = new GradientDrawable();
         drawable.setShape(GradientDrawable.RECTANGLE);
         drawable.setCornerRadius(24f);
-        drawable.setColor(color);
+        drawable.setColor(colors[0]); // Background Tint
         holder.tvStatus.setBackground(drawable);
+        holder.tvStatus.setTextColor(colors[1]); // Text Color
 
         holder.itemView.setOnClickListener(v -> {
             if (listener != null) listener.onComplaintClick(item);
@@ -72,17 +82,24 @@ public class ComplaintAdapter extends RecyclerView.Adapter<ComplaintAdapter.View
         return complaints != null ? complaints.size() : 0;
     }
 
-    private int getStatusColor(String status) {
+    private int[] getStatusColors(String status) {
         switch (status.toUpperCase()) {
-            case "SUBMITTED": return context.getColor(R.color.status_submitted);
+            case "SUBMITTED":
+                return new int[]{Color.parseColor("#E0F2FE"), Color.parseColor("#0369A1")};
             case "UNDER_REVIEW":
-            case "UNDER REVIEW": return context.getColor(R.color.status_under_review);
-            case "ASSIGNED": return context.getColor(R.color.status_assigned);
+            case "UNDER REVIEW":
+                return new int[]{Color.parseColor("#FEF3C7"), Color.parseColor("#B45309")};
+            case "ASSIGNED":
+                return new int[]{Color.parseColor("#EDE9FE"), Color.parseColor("#6D28D9")};
             case "IN_PROGRESS":
-            case "IN PROGRESS": return context.getColor(R.color.status_in_progress);
-            case "RESOLVED": return context.getColor(R.color.status_resolved);
-            case "REJECTED": return context.getColor(R.color.status_rejected);
-            default: return context.getColor(R.color.status_unknown);
+            case "IN PROGRESS":
+                return new int[]{Color.parseColor("#E0F2FE"), Color.parseColor("#0284C7")};
+            case "RESOLVED":
+                return new int[]{Color.parseColor("#D1FAE5"), Color.parseColor("#047857")};
+            case "REJECTED":
+                return new int[]{Color.parseColor("#FEE2E2"), Color.parseColor("#B91C1C")};
+            default:
+                return new int[]{Color.parseColor("#F1F5F9"), Color.parseColor("#475569")};
         }
     }
 

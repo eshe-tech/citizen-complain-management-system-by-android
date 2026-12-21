@@ -3,10 +3,10 @@
     xmlns:app="http://schemas.android.com/apk/res-auto"
     android:layout_width="match_parent"
     android:layout_height="wrap_content"
-    android:layout_marginBottom="10dp"
-    app:cardCornerRadius="10dp"
-    app:cardElevation="0dp"
+    android:layout_marginBottom="12dp"
     app:cardBackgroundColor="@color/surface"
+    app:cardCornerRadius="16dp"
+    app:cardElevation="2dp"
     app:strokeColor="@color/divider"
     app:strokeWidth="1dp">
 
@@ -14,9 +14,9 @@
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
         android:orientation="vertical"
-                android:padding="16dp">
+        android:padding="16dp">
 
-        <!-- Top row: Reference code & Status chip -->
+        <!-- Header: Ref Code Badge + Status Chip -->
         <LinearLayout
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
@@ -25,13 +25,21 @@
 
             <TextView
                 android:id="@+id/tvRefCode"
-                android:layout_width="0dp"
+                android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
-                android:layout_weight="1"
-                android:text="MT-2026-0001"
+                android:background="@drawable/bg_status_badge"
+                android:backgroundTint="@color/surface_variant"
+                android:paddingHorizontal="10dp"
+                android:paddingVertical="4dp"
+                android:text="MTCA-HVX72G"
                 android:textColor="@color/primary"
-                android:textSize="12sp"
+                android:textSize="11sp"
                 android:textStyle="bold" />
+
+            <View
+                android:layout_width="0dp"
+                android:layout_height="1dp"
+                android:layout_weight="1" />
 
             <TextView
                 android:id="@+id/tvStatus"
@@ -39,47 +47,54 @@
                 android:layout_height="wrap_content"
                 android:background="@drawable/bg_status_badge"
                 android:paddingHorizontal="12dp"
-                android:paddingVertical="4dp"
-                android:text="UNDER REVIEW"
-                android:textColor="@color/white"
+                android:paddingVertical="5dp"
+                android:text="• SUBMITTED"
+                android:textColor="@color/status_submitted_txt"
                 android:textSize="11sp"
                 android:textStyle="bold" />
 
         </LinearLayout>
 
-        <!-- Title -->
+        <!-- Complaint Title -->
         <TextView
             android:id="@+id/tvTitle"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:layout_marginTop="8dp"
-            android:text="Water Service Interruption in Kebele 02"
+            android:layout_marginTop="10dp"
+            android:text="Water Service Interruption in Kebele 02 Market Area"
             android:textColor="@color/text_primary"
             android:textSize="16sp"
             android:textStyle="bold" />
 
-        <!-- Category & Priority -->
+        <!-- Category & Priority Row -->
         <LinearLayout
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:layout_marginTop="6dp"
+            android:layout_marginTop="8dp"
             android:gravity="center_vertical"
             android:orientation="horizontal">
+
+            <ImageView
+                android:layout_width="16dp"
+                android:layout_height="16dp"
+                android:src="@drawable/ic_list"
+                app:tint="@color/text_secondary" />
 
             <TextView
                 android:id="@+id/tvCategory"
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
-                android:text="Water &amp; Sanitation"
+                android:layout_marginStart="6dp"
+                android:text="Road Maintenance"
                 android:textColor="@color/text_secondary"
-                android:textSize="12sp" />
+                android:textSize="13sp" />
 
             <TextView
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
-                android:layout_marginHorizontal="6dp"
+                android:layout_marginHorizontal="8dp"
                 android:text="•"
-                android:textColor="@color/text_secondary" />
+                android:textColor="@color/text_muted" />
 
             <TextView
                 android:id="@+id/tvPriority"
@@ -92,11 +107,17 @@
 
         </LinearLayout>
 
-        <!-- Footer: Target office & Date -->
+        <View
+            android:layout_width="match_parent"
+            android:layout_height="1dp"
+            android:layout_marginTop="12dp"
+            android:layout_marginBottom="10dp"
+            android:background="@color/divider" />
+
+        <!-- Footer: Target Office & Timestamp -->
         <LinearLayout
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:layout_marginTop="12dp"
             android:gravity="center_vertical"
             android:orientation="horizontal">
 
@@ -105,7 +126,7 @@
                 android:layout_width="0dp"
                 android:layout_height="wrap_content"
                 android:layout_weight="1"
-                android:text="Water Utility Department"
+                android:text="City Administration Office"
                 android:textColor="@color/text_secondary"
                 android:textSize="12sp" />
 
@@ -113,8 +134,8 @@
                 android:id="@+id/tvDate"
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
-                android:text="Today, 10:45 AM"
-                android:textColor="@color/text_secondary"
+                android:text="2026-11-29 16:35"
+                android:textColor="@color/text_muted"
                 android:textSize="11sp" />
 
         </LinearLayout>
